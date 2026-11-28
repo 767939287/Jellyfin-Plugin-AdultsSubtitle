@@ -104,8 +104,9 @@ namespace Jellyfin_Plugin_AdultsSubtitle.Thunder
             }
 
             // 迅雷字幕库只有中文，其他语言直接返回空，避免张冠李戴。
-            if (!ThunderApi.IsChineseLanguage(request.Language)
-                && !ThunderApi.IsChineseLanguage(request.TwoLetterISOLanguageName))
+            // 注意：Jellyfin 12 的 SubtitleSearchRequest 已移除 TwoLetterISOLanguageName，只认 Language。
+            if (!string.IsNullOrWhiteSpace(request.Language)
+                && !ThunderApi.IsChineseLanguage(request.Language))
             {
                 LogInfo($"{Name} Search | 语言({request.Language})不在支持范围（仅中文），跳过。");
                 return [];
@@ -121,7 +122,7 @@ namespace Jellyfin_Plugin_AdultsSubtitle.Thunder
             var cid = await ThunderApi.GetCidByFileAsync(request.MediaPath, cancellationToken);
             LogInfo($"{Name} Search | 搜索词 -> {string.Join(" / ", candidates)} | CID -> {(string.IsNullOrEmpty(cid) ? "无" : cid)}");
 
-            var language = Api.NormalizeLanguage(request.Language ?? request.TwoLetterISOLanguageName);
+            var language = Api.NormalizeLanguage(request.Language);
 
             using var client = CreateClient();
 
